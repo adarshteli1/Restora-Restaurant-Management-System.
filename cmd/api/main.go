@@ -1,9 +1,11 @@
 package main
 
 import (
+	"Restora/internal/auth"
 	"Restora/internal/database"
 	"Restora/internal/env"
 	"Restora/internal/store"
+	"time"
 
 	"github.com/joho/godotenv"
 	"go.uber.org/zap"
@@ -27,6 +29,14 @@ func main() {
 			maxIdleTime: env.GetString("DB_IDLE_TIME", "2m"),
 		},
 		env: env.GetString("env", "development"),
+		auth: authconfig{
+			token: tokenConfig{
+				secret: env.GetString("JWT_SECRET_KEY", "example"),
+				exp:    time.Hour * 24, //1 Day
+				iss:    "Social",
+				aud:    "Social",
+			},
+		},
 	}
 	//logger
 	logger := zap.Must(zap.NewProduction()).Sugar()
@@ -45,10 +55,13 @@ func main() {
 
 	store := store.NewPostgresStorage(db)
 
+	//auth
+	auth := auth.NewJWTAuthenticator(cfg.auth.token.secret, cfg.auth.token.iss, cfg.auth.token.aud, cfg.auth.token.exp)
 	app := &application{
 		config:  cfg,
 		storage: store,
 		logger:  logger,
+		auth:    auth,
 	}
 	mux := app.mount()
 	logger.Fatal(app.run(mux))

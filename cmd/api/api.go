@@ -1,8 +1,10 @@
 package main
 
 import (
+	"Restora/internal/auth"
 	"Restora/internal/store"
 	"net/http"
+	"time"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
@@ -13,12 +15,23 @@ type application struct {
 	config  config
 	storage store.Storage
 	logger  *zap.SugaredLogger
+	auth    *auth.JWTAuthenticator
+}
+type authconfig struct {
+	token tokenConfig
+}
+type tokenConfig struct {
+	secret string
+	exp    time.Duration
+	iss    string
+	aud    string
 }
 
 type config struct {
 	addr string
 	db   dbconfig
 	env  string
+	auth authconfig
 }
 type dbconfig struct {
 	addr        string
@@ -35,7 +48,22 @@ func (app *application) mount() http.Handler {
 	router.Use(middleware.RequestID)
 
 	router.Route("/v1", func(r chi.Router) {
+		//healthcheck
 		r.Get("/health", app.healthCheckHandler)
+
+		//users
+		r.Route("/users", func(r chi.Router) {
+			r.Post("/register", app.registerUserHandler)
+			r.Post("/login", app.loginUserHandler)
+			r.Group(func(r chi.Router) {
+				r.Use(app.AuthTokenMiddleware)
+				r.Get("/me", app.getUserhandler)
+			})
+
+		})
+
+		//food
+
 	})
 	return router
 }
