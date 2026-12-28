@@ -24,22 +24,30 @@ type Storage struct {
 		GetUserById(context.Context, int64) (*User, error)
 	}
 	Menu interface {
-		CreateMenu(context.Context, *Menu) (*Menu, error)
+		CreateMenu(context.Context, Menu) (*Menu, error)
+		GetAllMenus(context.Context) ([]Menu, error)
 		GetMenuById(context.Context, int64) (*Menu, error)
 		UpdateMenu(context.Context, string, string, int64) (*Menu, error)
 		DeleteMenu(context.Context, int64) error
-		GetAllMenus(context.Context) ([]Menu, error)
 	}
 	Roles interface {
 		GetRoleByName(context.Context, string) (*Roles, error)
 		GetRoleByID(context.Context, int64) (*Roles, error)
 	}
+	FoodItem interface {
+		CreateFood(context.Context, *FoodItem) (*FoodItem, error)
+		GetFood(context.Context, int64) (*FoodItem, error)
+		GetAllFood(context.Context) ([]FoodItem, error)
+		UpdateFoodItem(context.Context, *FoodItem) (*FoodItem, error)
+		DeleteFoodItem(context.Context, int64) error
+	}
 }
 
 func NewPostgresStorage(db *sql.DB) Storage {
 	return Storage{
-		Users: &UserStorage{db},
-		Roles: &RolesStorage{db},
-		Menu:  &MenuStorage{db},
+		Users:    &UserStorage{db},
+		Roles:    &RolesStorage{db},
+		Menu:     &MenuStorage{db},
+		FoodItem: &FoodItemStorage{db},
 	}
 }

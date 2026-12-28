@@ -65,12 +65,22 @@ func (app *application) mount() http.Handler {
 		//menu
 		r.Route("/menu", func(r chi.Router) {
 			r.Use(app.AuthTokenMiddleware)
-			r.Post("/create", app.createMenuHandler)
+			r.Post("/create", app.CheckOwnership("manager", app.createMenuHandler))
 			r.Get("/{menu_id}", app.getMenuHandler)
-			r.Patch("/{menu_id}", app.CheckOwnership("staff", app.updateMenuhandler))
+			r.Get("/all", app.CheckOwnership("staff", app.getAllMenuHandler))
+			r.Patch("/{menu_id}", app.CheckOwnership("manager", app.updateMenuhandler))
 			r.Delete("/{menu_id}", app.CheckOwnership("admin", app.deleteMenuHandler))
-			r.Get("/all", app.CheckOwnership("admin", app.getAllMenuHandler))
 
+		})
+
+		// food
+		r.Route("/food", func(r chi.Router) {
+			r.Use(app.AuthTokenMiddleware)
+			r.Post("/create", app.CheckOwnership("manager", app.createFoodHandler))
+			r.Get("/{food_item_id}", app.getFoodByIdHandler)
+			r.Get("/all", app.CheckOwnership("staff", app.getAllFoodhandler))
+			r.Patch("/update/{food_item_id}", app.CheckOwnership("manager", app.updateFoodHandler))
+			r.Delete("/delete/{food_item_id}", app.CheckOwnership("admin", app.deleteFoodHandler))
 		})
 
 	})

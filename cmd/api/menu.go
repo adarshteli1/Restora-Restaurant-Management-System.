@@ -38,7 +38,7 @@ func (app *application) createMenuHandler(w http.ResponseWriter, r *http.Request
 		End_Date:   &payload.End_Date,
 	}
 	ctx := r.Context()
-	menu, err := app.storage.Menu.CreateMenu(ctx, menu)
+	menu, err := app.storage.Menu.CreateMenu(ctx, *menu)
 	if err != nil {
 		app.internalServerError(w, r, err)
 		return
