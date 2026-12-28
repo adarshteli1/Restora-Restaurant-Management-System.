@@ -60,3 +60,36 @@ func (app *application) AuthTokenMiddleware(next http.Handler) http.Handler {
 
 	})
 }
+
+func (app *application) CheckOwnership(RequiredRole string, next http.HandlerFunc) http.HandlerFunc {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		user := getUserFromCtx(r)
+		allowed, err := app.checkrole(r.Context(), user, RequiredRole)
+		if err != nil {
+			app.internalServerError(w, r, err)
+			return
+		}
+		if !allowed {
+			app.forbiddenError(w, r, fmt.Errorf("Forbidden"))
+			return
+		}
+		next.ServeHTTP(w, r)
+	})
+}
+
+func (app *application) checkrole(ctx context.Context, user *store.User, RequiredRole string) (bool, error) {
+	userRole, err := app.storage.Roles.GetRoleByID(ctx, user.RoleID)
+	if err != nil {
+		return false, err
+	}
+
+	required, err := app.storage.Roles.GetRoleByName(ctx, RequiredRole)
+	if err != nil {
+		return false, err
+	}
+	return userRole.Level >= required.Level, nil
+}
+func getUserFromCtx(r *http.Request) *store.User {
+	user, _ := r.Context().Value(userCtx).(*store.User)
+	return user
+}

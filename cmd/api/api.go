@@ -62,7 +62,16 @@ func (app *application) mount() http.Handler {
 
 		})
 
-		//food
+		//menu
+		r.Route("/menu", func(r chi.Router) {
+			r.Use(app.AuthTokenMiddleware)
+			r.Post("/create", app.createMenuHandler)
+			r.Get("/{menu_id}", app.getMenuHandler)
+			r.Patch("/{menu_id}", app.CheckOwnership("staff", app.updateMenuhandler))
+			r.Delete("/{menu_id}", app.CheckOwnership("admin", app.deleteMenuHandler))
+			r.Get("/all", app.CheckOwnership("admin", app.getAllMenuHandler))
+
+		})
 
 	})
 	return router

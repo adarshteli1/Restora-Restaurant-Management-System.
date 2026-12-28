@@ -28,7 +28,7 @@ func (s *UserStorage) CreateUser(ctx context.Context, user *User) error {
 	query := `
 			INSERT INTO users (first_name, last_name, email, password_hash, role_id)
 			VALUES ($1,$2,$3,$4,(SELECT id FROM roles WHERE name =$5)) 
-			RETURNING user_id,role_id created_at;
+			RETURNING user_id,role_id ,created_at;
 		`
 	ctx, cancel := context.WithTimeout(ctx, QueryTimeOutDuration)
 	defer cancel()
