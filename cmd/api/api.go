@@ -57,7 +57,7 @@ func (app *application) mount() http.Handler {
 			r.Post("/login", app.loginUserHandler)
 			r.Group(func(r chi.Router) {
 				r.Use(app.AuthTokenMiddleware)
-				r.Get("/me", app.getUserhandler)
+				r.Get("/me", app.getUserHandler)
 			})
 
 		})
@@ -68,7 +68,7 @@ func (app *application) mount() http.Handler {
 			r.Post("/create", app.CheckOwnership("manager", app.createMenuHandler))
 			r.Get("/{menu_id}", app.getMenuHandler)
 			r.Get("/all", app.CheckOwnership("staff", app.getAllMenuHandler))
-			r.Patch("/{menu_id}", app.CheckOwnership("manager", app.updateMenuhandler))
+			r.Patch("/{menu_id}", app.CheckOwnership("manager", app.updateMenuHandler))
 			r.Delete("/{menu_id}", app.CheckOwnership("admin", app.deleteMenuHandler))
 
 		})
@@ -81,6 +81,17 @@ func (app *application) mount() http.Handler {
 			r.Get("/all", app.CheckOwnership("staff", app.getAllFoodhandler))
 			r.Patch("/update/{food_item_id}", app.CheckOwnership("manager", app.updateFoodHandler))
 			r.Delete("/delete/{food_item_id}", app.CheckOwnership("admin", app.deleteFoodHandler))
+		})
+
+		//tables
+		r.Route("/table", func(r chi.Router) {
+			r.Use(app.AuthTokenMiddleware)
+			r.Post("/create", app.CheckOwnership("manager", app.createtableHandler))
+			r.Get("/{table_id}", app.gettableByIdHandler)
+			r.Get("/all", app.CheckOwnership("staff", app.getAlltablehandler))
+			r.Patch("/update/{table_id}", app.CheckOwnership("manager", app.updatetableHandler))
+			r.Get("/book/{table_id}", app.CheckOwnership("staff", app.booktableHandler))
+			r.Delete("/delete/{table_id}", app.CheckOwnership("admin", app.deletetableHandler))
 		})
 
 	})

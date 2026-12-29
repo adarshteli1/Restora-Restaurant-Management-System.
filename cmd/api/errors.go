@@ -26,7 +26,12 @@ func (app *application) unAuthorizedErr(w http.ResponseWriter, r *http.Request, 
 	writeJSONError(w, http.StatusUnauthorized, "unauthorized")
 }
 func (app *application) forbiddenError(w http.ResponseWriter, r *http.Request, err error) {
-	app.logger.Warnw("Forbidden", "method", r.Method, "path", r.URL.Path, "error", err.Error())
+	app.logger.Warnw("forbidden", "method", r.Method, "path", r.URL.Path, "error", err.Error())
 
-	writeJSONError(w, http.StatusForbidden, "Forbidden")
+	writeJSONError(w, http.StatusForbidden, "forbidden")
+}
+func (app *application) occupiedTableErr(w http.ResponseWriter, r *http.Request, err error) {
+	app.logger.Warnw("table occupied", "method", r.Method, "path", r.URL.Path, "error", err.Error())
+
+	writeJSONError(w, http.StatusConflict, "table occupied")
 }

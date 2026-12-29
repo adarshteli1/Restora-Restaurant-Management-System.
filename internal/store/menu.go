@@ -20,7 +20,7 @@ type MenuStorage struct {
 	db *sql.DB
 }
 
-func (s *MenuStorage) CreateMenu(ctx context.Context, menu Menu) (*Menu, error) {
+func (s *MenuStorage) CreateMenu(ctx context.Context, menu *Menu) (*Menu, error) {
 	query := `
 		INSERT INTO menus (name, category, start_date, end_date)
 		VALUES ($1, $2, $3, $4)
@@ -44,7 +44,7 @@ func (s *MenuStorage) CreateMenu(ctx context.Context, menu Menu) (*Menu, error) 
 	if err != nil {
 		return nil, err
 	}
-	return &menu, nil
+	return menu, nil
 
 }
 

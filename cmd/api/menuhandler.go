@@ -38,7 +38,7 @@ func (app *application) createMenuHandler(w http.ResponseWriter, r *http.Request
 		End_Date:   &payload.End_Date,
 	}
 	ctx := r.Context()
-	menu, err := app.storage.Menu.CreateMenu(ctx, *menu)
+	menu, err := app.storage.Menu.CreateMenu(ctx, menu)
 	if err != nil {
 		app.internalServerError(w, r, err)
 		return
@@ -80,7 +80,7 @@ func (app *application) getAllMenuHandler(w http.ResponseWriter, r *http.Request
 		return
 	}
 }
-func (app *application) updateMenuhandler(w http.ResponseWriter, r *http.Request) {
+func (app *application) updateMenuHandler(w http.ResponseWriter, r *http.Request) {
 	var payload UpdateMenuPayload
 
 	if err := readJSON(w, r, &payload); err != nil {

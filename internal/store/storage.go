@@ -13,6 +13,7 @@ var (
 	ErrUserNotActive     = errors.New("user account is not activated")
 	ErrEditConflict      = errors.New("edit conflict")
 	ErrDuplicateEmail    = errors.New("email already exists")
+	ErrTableUnavailable  = errors.New("Table already Occupied")
 	ErrDuplicateUsername = errors.New("username already exists")
 	QueryTimeOutDuration = time.Second * 5
 )
@@ -24,7 +25,7 @@ type Storage struct {
 		GetUserById(context.Context, int64) (*User, error)
 	}
 	Menu interface {
-		CreateMenu(context.Context, Menu) (*Menu, error)
+		CreateMenu(context.Context, *Menu) (*Menu, error)
 		GetAllMenus(context.Context) ([]Menu, error)
 		GetMenuById(context.Context, int64) (*Menu, error)
 		UpdateMenu(context.Context, string, string, int64) (*Menu, error)
@@ -41,6 +42,14 @@ type Storage struct {
 		UpdateFoodItem(context.Context, *FoodItem) (*FoodItem, error)
 		DeleteFoodItem(context.Context, int64) error
 	}
+	Table interface {
+		CreateTable(context.Context, *Table) (*Table, error)
+		GetTableById(context.Context, int64) (*Table, error)
+		GetAllTables(context.Context) (*[]Table, error)
+		UpdateTable(context.Context, *Table) (*Table, error)
+		BookTable(context.Context, int64) (*Table, error)
+		DeleteTable(context.Context, int64) error
+	}
 }
 
 func NewPostgresStorage(db *sql.DB) Storage {
@@ -49,5 +58,6 @@ func NewPostgresStorage(db *sql.DB) Storage {
 		Roles:    &RolesStorage{db},
 		Menu:     &MenuStorage{db},
 		FoodItem: &FoodItemStorage{db},
+		Table:    &TableStorage{db},
 	}
 }

@@ -91,7 +91,7 @@ func (app *application) loginUserHandler(w http.ResponseWriter, r *http.Request)
 	}
 }
 
-func (app *application) getUserhandler(w http.ResponseWriter, r *http.Request) {
+func (app *application) getUserHandler(w http.ResponseWriter, r *http.Request) {
 	user, _ := r.Context().Value(userCtx).(*store.User)
 	if err := jsonResponse(w, http.StatusFound, user); err != nil {
 		app.internalServerError(w, r, err)
