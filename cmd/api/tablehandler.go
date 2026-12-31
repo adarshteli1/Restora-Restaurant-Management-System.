@@ -37,8 +37,9 @@ func (app *application) createtableHandler(w http.ResponseWriter, r *http.Reques
 	}
 }
 func (app *application) gettableByIdHandler(w http.ResponseWriter, r *http.Request) {
+
 	ctx := r.Context()
-	tableId, err := getTableId(r)
+	tableId, err := app.getTableId(r)
 	if err != nil {
 		app.badRequestErr(w, r, err)
 		return
@@ -48,7 +49,7 @@ func (app *application) gettableByIdHandler(w http.ResponseWriter, r *http.Reque
 		app.internalServerError(w, r, err)
 		return
 	}
-	if err := jsonResponse(w, http.StatusCreated, table); err != nil {
+	if err := jsonResponse(w, http.StatusOK, table); err != nil {
 		app.internalServerError(w, r, err)
 		return
 	}
@@ -61,7 +62,7 @@ func (app *application) getAlltablehandler(w http.ResponseWriter, r *http.Reques
 		app.internalServerError(w, r, err)
 		return
 	}
-	if err := jsonResponse(w, http.StatusCreated, table); err != nil {
+	if err := jsonResponse(w, http.StatusOK, table); err != nil {
 		app.internalServerError(w, r, err)
 		return
 	}
@@ -78,7 +79,7 @@ func (app *application) updatetableHandler(w http.ResponseWriter, r *http.Reques
 		app.badRequestErr(w, r, err)
 		return
 	}
-	tableId, err := getTableId(r)
+	tableId, err := app.getTableId(r)
 	if err != nil {
 		app.badRequestErr(w, r, err)
 		return
@@ -100,7 +101,7 @@ func (app *application) updatetableHandler(w http.ResponseWriter, r *http.Reques
 }
 func (app *application) booktableHandler(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
-	tableId, err := getTableId(r)
+	tableId, err := app.getTableId(r)
 	if err != nil {
 		app.badRequestErr(w, r, err)
 		return
@@ -118,7 +119,7 @@ func (app *application) booktableHandler(w http.ResponseWriter, r *http.Request)
 
 func (app *application) deletetableHandler(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
-	tableId, err := getTableId(r)
+	tableId, err := app.getTableId(r)
 	if err != nil {
 		app.badRequestErr(w, r, err)
 		return
@@ -133,11 +134,11 @@ func (app *application) deletetableHandler(w http.ResponseWriter, r *http.Reques
 	}
 }
 
-func getTableId(r *http.Request) (int64, error) {
-	menuID, err := strconv.ParseInt(chi.URLParam(r, "table_id"), 10, 64)
+func (app *application) getTableId(r *http.Request) (int64, error) {
+	tableId, err := strconv.ParseInt(chi.URLParam(r, "table_id"), 10, 64)
 	if err != nil {
 		return 0, err
 	}
 
-	return menuID, nil
+	return tableId, nil
 }

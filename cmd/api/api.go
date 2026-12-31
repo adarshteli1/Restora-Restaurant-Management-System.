@@ -87,11 +87,22 @@ func (app *application) mount() http.Handler {
 		r.Route("/table", func(r chi.Router) {
 			r.Use(app.AuthTokenMiddleware)
 			r.Post("/create", app.CheckOwnership("manager", app.createtableHandler))
-			r.Get("/{table_id}", app.gettableByIdHandler)
 			r.Get("/all", app.CheckOwnership("staff", app.getAlltablehandler))
 			r.Patch("/update/{table_id}", app.CheckOwnership("manager", app.updatetableHandler))
 			r.Get("/book/{table_id}", app.CheckOwnership("staff", app.booktableHandler))
 			r.Delete("/delete/{table_id}", app.CheckOwnership("admin", app.deletetableHandler))
+
+			//orders
+			r.Route("/{table_id}", func(r chi.Router) {
+				r.Get("/", app.gettableByIdHandler)
+				r.Post("/create", app.createOrderHandler)
+				r.Get("/{order_id}", app.getOrderHandler)
+				r.Route("/order_item", func(r chi.Router) {
+					r.Post("/", app.addOrderItemHandler)
+					r.Patch("/{order_item_id}", app.updateOrderItemHandler)
+					r.Delete("/{order_item_id}", app.deleteOrderItemHandler)
+				})
+			})
 		})
 
 	})

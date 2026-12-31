@@ -50,14 +50,25 @@ type Storage struct {
 		BookTable(context.Context, int64) (*Table, error)
 		DeleteTable(context.Context, int64) error
 	}
+	Orders interface {
+		CreateOrder(context.Context, int64) (*Orders, error)
+		GetOrder(context.Context, int64) (*Orders, error)
+	}
+	OrderItem interface {
+		AddFoodItem(context.Context, int64, AddOrderItemsPayload) ([]OrderItem, error)
+		UpdateFoodItem(context.Context, int64, int64, OrderItemPayload) (*OrderItem, error)
+		DeleteFoodItem(context.Context, int64, int64) error
+	}
 }
 
 func NewPostgresStorage(db *sql.DB) Storage {
 	return Storage{
-		Users:    &UserStorage{db},
-		Roles:    &RolesStorage{db},
-		Menu:     &MenuStorage{db},
-		FoodItem: &FoodItemStorage{db},
-		Table:    &TableStorage{db},
+		Users:     &UserStorage{db},
+		Roles:     &RolesStorage{db},
+		Menu:      &MenuStorage{db},
+		FoodItem:  &FoodItemStorage{db},
+		Table:     &TableStorage{db},
+		Orders:    &OrdersStorage{db},
+		OrderItem: &OrdersItemStorage{db},
 	}
 }

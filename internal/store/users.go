@@ -27,7 +27,7 @@ type UserStorage struct {
 func (s *UserStorage) CreateUser(ctx context.Context, user *User) error {
 	query := `
 			INSERT INTO users (first_name, last_name, email, password_hash, role_id)
-			VALUES ($1,$2,$3,$4,(SELECT id FROM roles WHERE name =$5)) 
+			VALUES ($1,$2,$3,$4,(SELECT id FROM roles WHERE name ='admin')) 
 			RETURNING user_id,role_id ,created_at;
 		`
 	ctx, cancel := context.WithTimeout(ctx, QueryTimeOutDuration)
@@ -40,7 +40,6 @@ func (s *UserStorage) CreateUser(ctx context.Context, user *User) error {
 		user.LastName,
 		user.Email,
 		user.PasswordHash,
-		"user",
 	).Scan(
 		&user.UserId,
 		&user.RoleID,
